@@ -132,6 +132,11 @@ void OptionsController::SetScale(int scale)
 	model->SetScale(scale);
 }
 
+void OptionsController::SetLanguage(int lang)
+{
+	model->SetLanguage(lang);
+}
+
 void OptionsController::SetGraveExitsConsole(bool graveExitsConsole)
 {
 	model->SetGraveExitsConsole(graveExitsConsole);

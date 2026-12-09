@@ -23,6 +23,7 @@
 #include "gui/interface/Textbox.h"
 #include "gui/interface/DirectionSelector.h"
 #include "PowderToySDL.h"
+#include "common/locale/Locale.h"
 #include "Config.h"
 #include <cstdio>
 #include <cstring>
@@ -114,7 +115,7 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 	};
 	
 	{
-		auto *label = new ui::Label(ui::Point(4, 1), ui::Point(Size.X-8, 22), "Settings");
+		auto *label = new ui::Label(ui::Point(4, 1), ui::Point(Size.X-8, 22), tr("Settings","تنظیمات"));
 		label->SetTextColour(style::Colour::InformationTitle);
 		label->Appearance.HorizontalAlign = ui::Appearance::AlignLeft;
 		label->Appearance.VerticalAlign = ui::Appearance::AlignMiddle;
@@ -237,28 +238,28 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 		return std::make_pair(textbox, preview);
 	};
 
-	heatSimulation = addCheckbox(0, "Heat simulation \bgIntroduced in version 34", "Can cause odd behaviour when disabled", [this] {
+	heatSimulation = addCheckbox(0, tr("Heat simulation \bgIntroduced in version 34","شبیه‌سازی گرما \bgاز نسخه ۳۴"), tr("Can cause odd behaviour when disabled","در صورت غیرفعال بودن ممکن است رفتار عجیبی ایجاد کند"), [this] {
 		c->SetHeatSimulation(heatSimulation->GetChecked());
 	});
-	newtonianGravity = addCheckbox(0, "Newtonian gravity \bgIntroduced in version 48", "May cause poor performance on older computers", [this] {
+	newtonianGravity = addCheckbox(0, tr("Newtonian gravity \bgIntroduced in version 48","گرانش نیوتنی \bgاز نسخه ۴۸"), tr("May cause poor performance on older computers","ممکن است روی رایانه‌های قدیمی کند باشد"), [this] {
 		c->SetNewtonianGravity(newtonianGravity->GetChecked());
 	});
-	ambientHeatSimulation = addCheckbox(0, "Ambient heat simulation \bgIntroduced in version 50", "Can cause odd / broken behaviour with many saves", [this] {
+	ambientHeatSimulation = addCheckbox(0, tr("Ambient heat simulation \bgIntroduced in version 50","شبیه‌سازی گرمای محیط \bgاز نسخه ۵۰"), tr("Can cause odd / broken behaviour with many saves","ممکن است با برخی ذخیره‌ها رفتار نادرست ایجاد کند"), [this] {
 		c->SetAmbientHeatSimulation(ambientHeatSimulation->GetChecked());
 	});
-	waterEqualisation = addCheckbox(0, "Water equalisation \bgIntroduced in version 61", "May cause poor performance with a lot of water", [this] {
+	waterEqualisation = addCheckbox(0, tr("Water equalisation \bgIntroduced in version 61","یکسان‌سازی آب \bgاز نسخه ۶۱"), tr("May cause poor performance with a lot of water","با مقدار زیاد آب ممکن است کندی ایجاد کند"), [this] {
 		c->SetWaterEqualisation(waterEqualisation->GetChecked());
 	});
-	airMode = addDropDown("Air simulation mode", {
-		{ "On", AIR_ON },
-		{ "Pressure off", AIR_PRESSUREOFF },
-		{ "Velocity off", AIR_VELOCITYOFF },
-		{ "Off", AIR_OFF },
-		{ "No update", AIR_NOUPDATE },
+	airMode = addDropDown(tr("Air simulation mode","حالت شبیه‌سازی هوا"), {
+		{ tr("On","روشن"), AIR_ON },
+		{ tr("Pressure off","فشار خاموش"), AIR_PRESSUREOFF },
+		{ tr("Velocity off","سرعت خاموش"), AIR_VELOCITYOFF },
+		{ tr("Off","خاموش"), AIR_OFF },
+		{ tr("No update","بدون به‌روزرسانی"), AIR_NOUPDATE },
 	}, [this] {
 		c->SetAirMode(airMode->GetOption().second);
 	});
-	std::tie(ambientAirTemp, ambientAirTempPreview) = addTextboxWithPreview("Ambient air temperature", true, [this](String value, bool defocus) {
+	std::tie(ambientAirTemp, ambientAirTempPreview) = addTextboxWithPreview(tr("Ambient air temperature","دمای هوای محیط"), true, [this](String value, bool defocus) {
 		UpdateAirTemp(value, defocus);
 	});
 	std::tie(edgePressure, edgePressurePreview) = addTextboxWithPreview("Ambient air pressure", true, [this](String value, bool defocus) {
@@ -304,17 +305,17 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 			});
 		}
 	});
-	edgeMode = addDropDown("Edge mode", {
-		{ "Void", EDGE_VOID },
-		{ "Solid", EDGE_SOLID },
-		{ "Loop", EDGE_LOOP },
+	edgeMode = addDropDown(tr("Edge mode","حالت لبه"), {
+		{ tr("Void","خلأ"), EDGE_VOID },
+		{ tr("Solid","جامد"), EDGE_SOLID },
+		{ tr("Loop","حلقه‌ای"), EDGE_LOOP },
 	}, [this] {
 		c->SetEdgeMode(edgeMode->GetOption().second);
 	});
-	temperatureScale = addDropDown("Temperature scale", {
-		{ "Kelvin", TEMPSCALE_KELVIN },
-		{ "Celsius", TEMPSCALE_CELSIUS },
-		{ "Fahrenheit", TEMPSCALE_FAHRENHEIT },
+	temperatureScale = addDropDown(tr("Temperature scale","مقیاس دما"), {
+		{ tr("Kelvin","کلوین"), TEMPSCALE_KELVIN },
+		{ tr("Celsius","سلسیوس"), TEMPSCALE_CELSIUS },
+		{ tr("Fahrenheit","فارنهایت"), TEMPSCALE_FAHRENHEIT },
 	}, [this] {
 		c->SetTemperatureScale(TempScale(temperatureScale->GetOption().second));
 	});
@@ -357,60 +358,66 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 		{
 			options.push_back({ "current", currentScale });
 		}
-		scale = addDropDown("Window scale factor for larger screens", options, [this] {
+		scale = addDropDown(tr("Window scale factor for larger screens","ضریب مقیاس پنجره برای صفحه‌های بزرگ"), options, [this] {
 			c->SetScale(scale->GetOption().second);
+		});
+		language = addDropDown(tr("Language","زبان"), {
+			{ "English", 0 },
+			{ "فارسی", 1 },
+		}, [this] {
+			c->SetLanguage(language->GetOption().second);
 		});
 	}
 	if (FORCE_WINDOW_FRAME_OPS == forceWindowFrameOpsNone)
 	{
-		resizable = addCheckbox(0, "Resizable \bg- allow resizing and maximizing window", "", [this] {
+		resizable = addCheckbox(0, tr("Resizable \bg- allow resizing and maximizing window","قابل تغییر اندازه \bg- اجازه تغییر اندازه و بزرگ‌نمایی پنجره"), "", [this] {
 			c->SetResizable(resizable->GetChecked());
 		});
-		fullscreen = addCheckbox(0, "Fullscreen \bg- fill the entire screen", "", [this] {
+		fullscreen = addCheckbox(0, tr("Fullscreen \bg- fill the entire screen","تمام‌صفحه \bg- پر کردن کل صفحه"), "", [this] {
 			c->SetFullscreen(fullscreen->GetChecked());
 		});
-		changeResolution = addCheckbox(1, "Set optimal screen resolution", "", [this] {
+		changeResolution = addCheckbox(1, tr("Set optimal screen resolution","تنظیم وضوح بهینه صفحه"), "", [this] {
 			c->SetChangeResolution(changeResolution->GetChecked());
 		});
-		forceIntegerScaling = addCheckbox(1, "Force integer scaling \bg- less blurry", "", [this] {
+		forceIntegerScaling = addCheckbox(1, tr("Force integer scaling \bg- less blurry","اجبار مقیاس صحیح \bg- تاری کمتر"), "", [this] {
 			c->SetForceIntegerScaling(forceIntegerScaling->GetChecked());
 		});
 	}
-	blurryScaling = addCheckbox(0, "Blurry scaling \bg- more blurry, better on very big screens", "", [this] {
+	blurryScaling = addCheckbox(0, tr("Blurry scaling \bg- more blurry, better on very big screens","مقیاس نرم \bg- تاری بیشتر، مناسب صفحه‌های بسیار بزرگ"), "", [this] {
 		c->SetBlurryScaling(blurryScaling->GetChecked());
 	});
 	addSeparator();
 	if (ALLOW_QUIT)
 	{
-		fastquit = addCheckbox(0, "Fast quit", "Always exit completely when hitting close", [this] {
+		fastquit = addCheckbox(0, tr("Fast quit","خروج سریع"), tr("Always exit completely when hitting close","هنگام بستن همیشه کاملاً خارج شو"), [this] {
 			c->SetFastQuit(fastquit->GetChecked());
 		});
-		globalQuit = addCheckbox(0, "Global quit shortcut", "Ctrl+q works everywhere", [this] {
+		globalQuit = addCheckbox(0, tr("Global quit shortcut","میانبر خروج سراسری"), tr("Ctrl+q works everywhere","Ctrl+q همه‌جا کار کند"), [this] {
 			c->SetGlobalQuit(globalQuit->GetChecked());
 		});
 	}
-	showAvatars = addCheckbox(0, "Show avatars", "Disable if you have a slow connection", [this] {
+	showAvatars = addCheckbox(0, tr("Show avatars","نمایش آواتار"), tr("Disable if you have a slow connection","اگر اینترنت کند دارید غیرفعال کنید"), [this] {
 		c->SetShowAvatars(showAvatars->GetChecked());
 	});
-	momentumScroll = addCheckbox(0, "Momentum (old) scrolling", "Accelerating instead of step scroll", [this] {
+	momentumScroll = addCheckbox(0, tr("Momentum (old) scrolling","پیمایش مومنتومی (قدیمی)"), tr("Accelerating instead of step scroll","پیمایش شتابی به‌جای مرحله‌ای"), [this] {
 		c->SetMomentumScroll(momentumScroll->GetChecked());
 	});
-	mouseClickRequired = addCheckbox(0, "Sticky categories", "Switch between categories by clicking", [this] {
+	mouseClickRequired = addCheckbox(0, tr("Sticky categories","دسته‌های چسبان"), tr("Switch between categories by clicking","جابجایی دسته‌ها با کلیک"), [this] {
 		c->SetMouseClickrequired(mouseClickRequired->GetChecked());
 	});
-	includePressure = addCheckbox(0, "Include pressure", "When saving, copying, stamping, etc.", [this] {
+	includePressure = addCheckbox(0, tr("Include pressure","شامل فشار"), tr("When saving, copying, stamping, etc.","هنگام ذخیره، کپی، مهر زدن و غیره"), [this] {
 		c->SetIncludePressure(includePressure->GetChecked());
 	});
-	perfectCircle = addCheckbox(0, "Perfect circle brush", "Better circle brush, without incorrect points on edges", [this] {
+	perfectCircle = addCheckbox(0, tr("Perfect circle brush","قلم دایرهٔ کامل"), tr("Better circle brush, without incorrect points on edges","دایره دقیق‌تر، بدون نقطه‌های اضافی لبه"), [this] {
 		c->SetPerfectCircle(perfectCircle->GetChecked());
 	});
-	graveExitsConsole = addCheckbox(0, "Key under Esc exits console", "Disable if that key is 0 on your keyboard", [this] {
+	graveExitsConsole = addCheckbox(0, tr("Key under Esc exits console","کلید زیر Esc کنسول را می‌بندد"), tr("Disable if that key is 0 on your keyboard","اگر آن کلید در صفحه‌کلید شما 0 است غیرفعال کنید"), [this] {
 		c->SetGraveExitsConsole(graveExitsConsole->GetChecked());
 	});
 	if constexpr (PLATFORM_CLIPBOARD)
 	{
 		auto indent = 0;
-		nativeClipoard = addCheckbox(indent, "Use platform clipboard", "Allows copying and pasting across TPT instances", [this] {
+		nativeClipoard = addCheckbox(indent, tr("Use platform clipboard","استفاده از کلیپ‌بورد سیستم"), tr("Allows copying and pasting across TPT instances","اجازه کپی/چسباندن بین اجراهای برنامه"), [this] {
 			c->SetNativeClipoard(nativeClipoard->GetChecked());
 		});
 		currentY -= 4; // temporarily undo the currentY += 4 at the end of addCheckbox
@@ -420,10 +427,10 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 		}
 		currentY += 4; // and then undo the undo
 	}
-	threadedRendering = addCheckbox(0, "Separate rendering thread", "May increase framerate when fancy effects are in use", [this] {
+	threadedRendering = addCheckbox(0, tr("Separate rendering thread","رشتهٔ جداگانه برای رندر"), tr("May increase framerate when fancy effects are in use","ممکن است با افکت‌های سنگین نرخ فریم را بهتر کند"), [this] {
 		c->SetThreadedRendering(threadedRendering->GetChecked());
 	});
-	decoSpace = addDropDown("Colour space used by decoration tools", {
+	decoSpace = addDropDown(tr("Colour space used by decoration tools","فضای رنگ ابزارهای تزئین"), {
 		{ "sRGB", DECOSPACE_SRGB },
 		{ "Linear", DECOSPACE_LINEAR },
 		{ "Gamma 2.2", DECOSPACE_GAMMA22 },
@@ -751,6 +758,7 @@ void OptionsView::UpdateVorticityCoeff(String vort, bool isDefocus)
 
 void OptionsView::NotifySettingsChanged(OptionsModel * sender)
 {
+	if (language) language->SetOption(sender->GetLanguage());
 	temperatureScale->SetOption(sender->GetTemperatureScale()); // has to happen before AmbientAirTempToTextBox is called
 	heatSimulation->SetChecked(sender->GetHeatSimulation());
 	ambientHeatSimulation->SetChecked(sender->GetAmbientHeatSimulation());

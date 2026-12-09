@@ -4,5 +4,7 @@ common_files += files(
 	'tpt-rand.cpp',
 )
 
+subdir('locale')
+
 subdir('clipboard')
 subdir('platform')

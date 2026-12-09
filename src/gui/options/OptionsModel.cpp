@@ -9,10 +9,12 @@
 #include "gui/game/GameModel.h"
 #include "gui/game/GameView.h"
 #include "client/Client.h"
+#include "common/locale/Locale.h"
 
 OptionsModel::OptionsModel(GameModel * gModel_) {
 	gModel = gModel_;
 	sim = gModel->GetSimulation();
+	SetAppLocale(AppLocale(GlobalPrefs::Ref().Get("Locale", int(AppLocale::English))));
 }
 
 void OptionsModel::AddObserver(OptionsView* view)
@@ -216,6 +218,17 @@ void OptionsModel::SetScale(int scale)
 {
 	ui::Engine::Ref().SetScale(scale);
 	GlobalPrefs::Ref().Set("Scale", int(scale));
+	notifySettingsChanged();
+}
+
+int OptionsModel::GetLanguage()
+{
+	return int(GetAppLocale());
+}
+
+void OptionsModel::SetLanguage(int lang)
+{
+	SetAppLocale(AppLocale(lang));
 	notifySettingsChanged();
 }
 

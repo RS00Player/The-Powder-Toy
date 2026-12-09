@@ -53,6 +53,8 @@ public:
 	void SetCustomGravityY(float y);
 	int GetScale();
 	void SetScale(int scale);
+	int GetLanguage();
+	void SetLanguage(int lang);
 	bool GetGraveExitsConsole();
 	void SetGraveExitsConsole(bool graveExitsConsole);
 	bool GetNativeClipoard();

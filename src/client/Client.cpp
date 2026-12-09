@@ -12,6 +12,7 @@
 #include "graphics/Graphics.h"
 #include "prefs/Prefs.h"
 #include "lua/CommandInterface.h"
+#include "common/locale/Locale.h"
 #include "Config.h"
 #include <cstring>
 #include <cstdlib>
@@ -33,6 +34,7 @@ Client::Client():
 	LoadAuthUser();
 	auto &prefs = GlobalPrefs::Ref();
 	firstRun = !prefs.BackedByFile();
+	SetAppLocale(AppLocale(prefs.Get("Locale", int(AppLocale::English))));
 }
 
 void Client::MigrateStampsDef()

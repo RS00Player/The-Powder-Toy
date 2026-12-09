@@ -4,6 +4,7 @@
 #include "FontReader.h"
 #include "VideoBuffer.h"
 #include "RasterDrawMethods.h"
+#include "common/locale/Locale.h"
 
 #define clipRect() (static_cast<Derived const &>(*this).GetClipRect())
 
@@ -250,8 +251,9 @@ int RasterDrawMethods<Derived>::AddChar(Vec2<int> pos, String::value_type ch, RG
 }
 
 template<typename Derived>
-Vec2<int> RasterDrawMethods<Derived>::BlendText(Vec2<int> orig_pos, String const &str, RGBA orig_colour)
+Vec2<int> RasterDrawMethods<Derived>::BlendText(Vec2<int> orig_pos, String const &str_in, RGBA orig_colour)
 {
+	String str = PrepareText(str_in, IsAppRTL());
 	bool underline = false;
 	bool invert = false;
 	RGB colour = orig_colour.NoAlpha();
@@ -340,8 +342,9 @@ int RasterDrawMethods<Derived>::CharWidth(String::value_type ch)
 }
 
 template<typename Derived>
-Vec2<int> RasterDrawMethods<Derived>::TextSize(String const &str)
+Vec2<int> RasterDrawMethods<Derived>::TextSize(String const &str_in)
 {
+	String str = PrepareText(str_in, IsAppRTL());
 	Vec2<int> size = Vec2(0, FONT_H - 2);
 	int curX = 0; // characters have 1px of spacing between them
 	for (size_t i = 0; i < str.length(); i++)

@@ -34,6 +34,7 @@ class OptionsView: public ui::Window
 	ui::DropDown *edgeMode{};
 	ui::DropDown *temperatureScale{};
 	ui::DropDown *scale{};
+	ui::DropDown *language{};
 	ui::DropDown *fpsLimit{};
 	ui::Textbox *fpsLimitText{};
 	ui::DropDown *drawLimit{};
