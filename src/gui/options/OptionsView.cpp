@@ -361,13 +361,13 @@ OptionsView::OptionsView() : ui::Window(ui::Point(-1, -1), ui::Point(320, 340))
 		scale = addDropDown(tr("Window scale factor for larger screens","ضریب مقیاس پنجره برای صفحه‌های بزرگ"), options, [this] {
 			c->SetScale(scale->GetOption().second);
 		});
-		language = addDropDown(tr("Language","زبان"), {
-			{ "English", 0 },
-			{ "فارسی", 1 },
-		}, [this] {
-			c->SetLanguage(language->GetOption().second);
-		});
 	}
+	language = addDropDown(tr("Language","زبان"), {
+		{ "English", 0 },
+		{ "فارسی", 1 },
+	}, [this] {
+		c->SetLanguage(language->GetOption().second);
+	});
 	if (FORCE_WINDOW_FRAME_OPS == forceWindowFrameOpsNone)
 	{
 		resizable = addCheckbox(0, tr("Resizable \bg- allow resizing and maximizing window","قابل تغییر اندازه \bg- اجازه تغییر اندازه و بزرگ‌نمایی پنجره"), "", [this] {

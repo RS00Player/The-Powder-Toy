@@ -229,6 +229,7 @@ int OptionsModel::GetLanguage()
 void OptionsModel::SetLanguage(int lang)
 {
 	SetAppLocale(AppLocale(lang));
+	GlobalPrefs::Ref().Set("Locale", lang);
 	notifySettingsChanged();
 }
 

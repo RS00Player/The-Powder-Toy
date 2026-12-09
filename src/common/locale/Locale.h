@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "common/String.h"
 
 enum class AppLocale : int
@@ -9,7 +9,7 @@ enum class AppLocale : int
 
 AppLocale GetAppLocale();
 void SetAppLocale(AppLocale locale);
-String tr(String const &en, String const &fa);
+String tr(ByteString const &en, ByteString const &fa);
 String trLookup(String const &en);
 bool IsAppRTL();
 String ShapeArabic(String const &text);

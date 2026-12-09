@@ -1,1 +1,1 @@
-﻿common_files += files('Locale.cpp')
+common_files += files('Locale.cpp')

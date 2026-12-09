@@ -1,12 +1,11 @@
-﻿#include "Locale.h"
-#include "prefs/GlobalPrefs.h"
+#include "Locale.h"
 #include <map>
 #include <vector>
 #include <algorithm>
 
 static AppLocale g_locale = AppLocale::English;
 
-static std::map<String, String> faMap = {
+static std::map<String, ByteString> faMap = {
 	{ "Settings", "تنظیمات" },
 	{ "OK", "تأیید" },
 	{ "Cancel", "انصراف" },
@@ -71,19 +70,18 @@ AppLocale GetAppLocale()
 void SetAppLocale(AppLocale locale)
 {
 	g_locale = locale;
-	GlobalPrefs::Ref().Set("Locale", int(locale));
 }
 
-String tr(String const &en, String const &fa)
+String tr(ByteString const &en, ByteString const &fa)
 {
-	return (g_locale == AppLocale::Farsi) ? fa : en;
+	return (g_locale == AppLocale::Farsi) ? fa.FromUtf8() : en.FromUtf8();
 }
 
 String trLookup(String const &en)
 {
 	if (g_locale != AppLocale::Farsi) return en;
 	auto it = faMap.find(en);
-	if (it != faMap.end()) return it->second;
+	if (it != faMap.end()) return it->second.FromUtf8();
 	return en;
 }
 
